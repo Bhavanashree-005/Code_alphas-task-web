@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>To-Do List App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f9;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px;
+    }
+
+    .todo-container {
+      width: 400px;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .task-input {
+      display: flex;
+      margin-bottom: 15px;
+    }
+
+    .task-input input {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 8px 0 0 8px;
+      outline: none;
+    }
+
+    .task-input button {
+      padding: 10px 15px;
+      border: none;
+      background: #4CAF50;
+      color: white;
+      border-radius: 0 8px 8px 0;
+      cursor: pointer;
+    }
+
+    .task-input button:hover {
+      background: #45a049;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      background: #f9f9f9;
+      margin: 8px 0;
+      padding: 10px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    li.completed span {
+      text-decoration: line-through;
+      color: gray;
+    }
+
+    .actions button {
+      margin-left: 5px;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .complete-btn { background: #2196F3; color: white; }
+    .edit-btn { background: #FFC107; color: white; }
+    .delete-btn { background: #F44336; color: white; }
+
+    .actions button:hover {
+      opacity: 0.85;
+    }
+  </style>
+</head>
+<body>
+  <div class="todo-container">
+    <h2>✅ To-Do List</h2>
+    <div class="task-input">
+      <input type="text" id="taskInput" placeholder="Enter new task...">
+      <button onclick="addTask()">Add</button>
+    </div>
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    const taskInput = document.getElementById("taskInput");
+    const taskList = document.getElementById("taskList");
+
+    // Load tasks from localStorage
+    window.onload = () => {
+      let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+      tasks.forEach(task => renderTask(task.text, task.completed));
+    };
+
+    // Save tasks to localStorage
+    function saveTasks() {
+      const tasks = [];
+      document.querySelectorAll("#taskList li").forEach(li => {
+        tasks.push({
+          text: li.querySelector("span").innerText,
+          completed: li.classList.contains("completed")
+        });
+      });
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    // Add a new task
+    function addTask() {
+      const text = taskInput.value.trim();
+      if (text === "") return alert("Please enter a task!");
+      renderTask(text, false);
+      saveTasks();
+      taskInput.value = "";
+    }
+
+    // Render a task item
+    function renderTask(text, completed) {
+      const li = document.createElement("li");
+      if (completed) li.classList.add("completed");
+
+      const span = document.createElement("span");
+      span.innerText = text;
+
+      const actions = document.createElement("div");
+      actions.classList.add("actions");
+
+      const completeBtn = document.createElement("button");
+      completeBtn.innerText = "✔";
+      completeBtn.classList.add("complete-btn");
+      completeBtn.onclick = () => {
+        li.classList.toggle("completed");
+        saveTasks();
+      };
+
+      const editBtn = document.createElement("button");
+      editBtn.innerText = "✎";
+      editBtn.classList.add("edit-btn");
+      editBtn.onclick = () => {
+        const newText = prompt("Edit task:", span.innerText);
+        if (newText) span.innerText = newText;
+        saveTasks();
+      };
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.innerText = "🗑";
+      deleteBtn.classList.add("delete-btn");
+      deleteBtn.onclick = () => {
+        li.remove();
+        saveTasks();
+      };
+
+      actions.appendChild(completeBtn);
+      actions.appendChild(editBtn);
+      actions.appendChild(deleteBtn);
+
+      li.appendChild(span);
+      li.appendChild(actions);
+      taskList.appendChild(li);
+    }
+  </script>
+</body>
+</html>
